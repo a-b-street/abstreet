@@ -24,6 +24,14 @@ pub fn setup(settings: &Settings) -> (PrerenderInnards, winit::event_loop::Event
             glutin::ContextBuilder::new()
                 .with_vsync(true)
                 .build_windowed(window.clone(), &event_loop)
+        })
+        .or_else(|err| {
+            warn!("Trying graphics context without sRGB after vsync graphics context failed with error: {:?}", err);
+            glutin::ContextBuilder::new()
+                .with_multisampling(8)
+                .with_depth_buffer(2)
+                .with_srgb(false)
+                .build_windowed(window.clone(), &event_loop)
         }).unwrap_or_else(|err| {
         panic!("Your videocard doesn't support the OpenGL mode requested. This is a common issue when running inside a virtual machine; please run natively if possible. See https://github.com/a-b-street/abstreet/issues/103 for more info, and feel free to ask for help using that issue.\n\nError: {:?}", err);
     });

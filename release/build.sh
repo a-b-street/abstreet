@@ -20,6 +20,11 @@ case $os in
         suffix=".exe";
         ;;
 
+    windows-11-arm)
+        output="abst_windows_arm64";
+        suffix=".exe";
+        ;;
+
     *)
         echo "Wat? os = $os";
         exit 1;
@@ -44,7 +49,7 @@ done
 # Generate a script to run each app and capture output logs
 # Note these're different than the executable names
 for name in play_abstreet ungap_the_map fifteen_min osm_viewer parking_mapper santa ltn; do
-	if [[ "$os" = "windows-latest" ]]; then
+	if [[ "$os" = windows-* ]]; then
 		case $name in
 			play_abstreet)
 				cmd=".\\binaries\\game.exe";
@@ -113,7 +118,7 @@ case $os in
         rm -rf $output
         ;;
 
-    windows-latest)
+    windows-latest | windows-11-arm)
         # Windows doesn't have zip?!
         # TODO: can we use `7z a`?
         ;;

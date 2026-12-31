@@ -15,7 +15,7 @@ jobs:
     runs-on: ${{ matrix.os }}
     strategy:
       matrix:
-        build: [linux, macos, windows]
+        build: [linux, macos, windows, windows_arm64]
         include:
           - build: linux
             os: ubuntu-20.04
@@ -23,16 +23,18 @@ jobs:
             os: macos-latest
           - build: windows
             os: windows-latest
+          - build: windows_arm64
+            os: windows-11-arm
 
     steps:
       - uses: actions/checkout@master
 
       - uses: hecrj/setup-rust-action@v1
         with:
-          rust-version: 1.75.0
+          rust-version: 1.81.0
 
       - name: Cache build
-        uses: actions/cache@v2
+        uses: actions/cache@v4
         with:
                 path: target
                 # The key could include hashFiles('Cargo.lock'), but cargo will figure out what can be reused.
@@ -101,33 +103,33 @@ jobs:
 
       - name: Upload release for Linux
         if: matrix.os == 'ubuntu-20.04'
-        uses: actions/upload-artifact@v2
+        uses: actions/upload-artifact@v4
         with:
           name: abst_linux
           path: abst_linux.zip
       - name: Upload release for Mac
         if: matrix.os == 'macos-latest'
-        uses: actions/upload-artifact@v2
+        uses: actions/upload-artifact@v4
         with:
           name: abst_mac
           path: abst_mac.zip
       - name: Upload release for Windows
-        if: matrix.os == 'windows-latest'
-        uses: actions/upload-artifact@v2
+        if: startsWith(matrix.os, 'windows')
+        uses: actions/upload-artifact@v4
         with:
-          name: abst_windows
-          path: abst_windows
+          name: abst_${{ matrix.build }}
+          path: abst_${{ matrix.build }}
 
       - name: Upload just the binary for Windows
-        if: matrix.os == 'windows-latest'
-        uses: actions/upload-artifact@v2
+        if: startsWith(matrix.os, 'windows')
+        uses: actions/upload-artifact@v4
         with:
-          name: abst_windows_binary
+          name: abst_${{ matrix.build }}_binary
           path: target/release/game.exe
 
       - name: Upload just the binary for Mac
         if: matrix.os == 'macos-latest'
-        uses: actions/upload-artifact@v2
+        uses: actions/upload-artifact@v4
         with:
           name: abst_mac_binary
           path: target/release/game
